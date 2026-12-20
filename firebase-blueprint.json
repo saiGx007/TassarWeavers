@@ -1,0 +1,485 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A handloom Tassar silk product listed in the marketplace.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product display title"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in INR"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Sarees", "Plain Cloth", "Shawls", "Dhoti & Pancha"],
+          "description": "Normalized product category"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Fabric specifications and craft narrative"
+        },
+        "images": {
+          "type": "array",
+          "description": "Bounded array of up to 5 image URLs or compressed data URLs"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Current loom availability"
+        },
+        "weaverName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional master weaver name"
+        },
+        "weaverCluster": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional artisan village cluster"
+        },
+        "loomHours": {
+          "type": "number",
+          "description": "Optional approximate pit-loom weaving hours"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["name", "price", "category", "description", "images", "inStock", "createdAt", "updatedAt"]
+    },
+    "HomeLayout": {
+      "title": "HomeLayout",
+      "description": "Admin-managed Home page showcase titles and featured category/product slots.",
+      "type": "object",
+      "properties": {
+        "curatedTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "curatedSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "curatedSlots": {
+          "type": "array",
+          "description": "Curated category highlight cards (max 12)"
+        },
+        "newArrivalsTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "newArrivalsSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "newArrivalSlots": {
+          "type": "array",
+          "description": "New arrival product highlight cards (max 12)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "curatedTitle",
+        "curatedSubtitle",
+        "curatedSlots",
+        "newArrivalsTitle",
+        "newArrivalsSubtitle",
+        "newArrivalSlots",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record with PII restricted to administrators.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "pattern": "^TW-[0-9]{6}$",
+          "maxLength": 20
+        },
+        "userId": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Authenticated Firebase UID if placed while signed in, else null"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "customerAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "shippingDetails": {
+          "type": "object",
+          "description": "Structured delivery address details (house/flat, street, landmark, city, state, PIN code, type, delivery notes)"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded order line items (max 30)"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Weaving", "Shipped", "Delivered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "items",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Private shipping address saved in a signed-in shopper's address book.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "alternatePhone": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "houseNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "streetArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "landmark": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{5}$",
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "addressType": {
+          "type": "string",
+          "enum": ["Home", "Work", "Other"]
+        },
+        "deliveryNotes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "recipientName",
+        "phone",
+        "houseNo",
+        "streetArea",
+        "city",
+        "state",
+        "pincode",
+        "addressType",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public order tracking mirror for shopper status lookup.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "pattern": "^TW-[0-9]{6}$",
+          "maxLength": 20
+        },
+        "phoneLast4": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "minLength": 4,
+          "maxLength": 4
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Weaving", "Shipped", "Delivered"]
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderCode", "phoneLast4", "status", "itemCount", "totalAmount", "createdAt", "updatedAt"]
+    },
+    "CustomDesign": {
+      "title": "CustomDesign",
+      "description": "Bespoke weaving commission request submitted by a customer.",
+      "type": "object",
+      "properties": {
+        "requestCode": {
+          "type": "string",
+          "pattern": "^CD-[0-9]{6}$",
+          "maxLength": 20
+        },
+        "userId": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Authenticated Firebase UID if submitted while signed in, else null"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "colors": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "budget": {
+          "type": "number"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "referenceImage": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "In Loom", "Completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "requestCode",
+        "customerName",
+        "customerPhone",
+        "colors",
+        "description",
+        "budget",
+        "deliveryDate",
+        "referenceImage",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer rating and review for a marketplace product.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authorPhoto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "rating": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "verifiedBuyer": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "userId",
+        "authorName",
+        "authorPhoto",
+        "rating",
+        "title",
+        "comment",
+        "verifiedBuyer",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin access record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Marketplace handloom Tassar silk catalog items"
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/HomeLayout" },
+      "description": "Homepage curated and new arrivals banner configuration"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer order records containing shipping PII (Admin-readable only)"
+    },
+    "/order_tracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII public order tracking status mirror"
+    },
+    "/custom_designs/{designId}": {
+      "schema": { "$ref": "#/entities/CustomDesign" },
+      "description": "Bespoke weaving proposal queue (Admin-readable only)"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Customer ratings and reviews on handloom products"
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Private saved shipping addresses owned exclusively by the signed-in customer"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry"
+    }
+  }
+}
